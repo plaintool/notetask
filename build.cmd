@@ -46,23 +46,24 @@ for /f "tokens=2*" %%A in ('reg query "HKLM\SOFTWARE\Lazarus" /v InstallDir 2^>n
 )
 
 :: For 32-bit builds, prefer a dedicated 32-bit Lazarus installation if present
-if "%ARCH%"=="32" (
-    for %%D in (
-        "D:\lazarus32" "C:\lazarus32" "E:\lazarus32"
-        "D:\Lazarus32" "C:\Lazarus32" "E:\Lazarus32"
-        "%ProgramFiles(x86)%\Lazarus" "%ProgramFiles%\Lazarus32"
-    ) do (
-        if exist "%%~D\lazbuild.exe" (set "LAZARUS_DIR=%%~D" & goto :lazarus_found)
-    )
+if not "%ARCH%"=="32" goto :fallback_search
+
+for %%D in (
+    "D:\lazarus32" "C:\lazarus32" "E:\lazarus32"
+    "D:\Lazarus32" "C:\Lazarus32" "E:\Lazarus32"
+    "%ProgramFiles%\Lazarus32"
+) do (
+    if exist "%%~D\lazbuild.exe" (set "LAZARUS_DIR=%%~D" & goto :lazarus_found)
 )
 
+:fallback_search
 :: Fallback to any Lazarus installation
 for %%D in (
     "C:\Lazarus" "C:\lazarus"
     "D:\Lazarus" "D:\lazarus"
     "E:\Lazarus" "E:\lazarus"
     "C:\tools\lazarus" "C:\tools\Lazarus"
-    "%ProgramFiles%\Lazarus" "%ProgramFiles(x86)%\Lazarus"
+    "%ProgramFiles%\Lazarus"
 ) do (
     if exist "%%~D\lazbuild.exe" (set "LAZARUS_DIR=%%~D" & goto :lazarus_found)
 )
