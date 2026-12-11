@@ -57,8 +57,12 @@ for %%D in (
 )
 
 :fallback_search
-:: Fallback to any Lazarus installation
+:: Fallback to architecture-specific and common Lazarus installations
 for %%D in (
+    "%SystemDrive%\Lazarus%ARCH%"
+    "C:\Lazarus%ARCH%"
+    "D:\Lazarus%ARCH%"
+    "E:\Lazarus%ARCH%"
     "C:\Lazarus" "C:\lazarus"
     "D:\Lazarus" "D:\lazarus"
     "E:\Lazarus" "E:\lazarus"
