@@ -95,7 +95,7 @@ jobs:
               # Check for duplicate issue with the same title among issues labeled "Auto"
               EXISTING_TITLES=$(GH_TOKEN="$GITHUB_TOKEN" gh issue list --repo "$GITHUB_REPOSITORY" --state all --label Auto --json title --jq '.[].title')
 
-              if echo "$EXISTING_TITLES" | grep -Fxq "$TITLE"; then
+              if echo "$EXISTING_TITLES" | grep -Fxq -- "$TITLE"; then
                 echo "Duplicate issue with title '$TITLE' already exists. Skipping creation."
                 continue
               fi
@@ -111,14 +111,18 @@ jobs:
                 continue
               fi
 
-              BODY_TEXT="**Commit:** https://github.com/$GITHUB_REPOSITORY/commit/$COMMIT_ID\n**Author:** $COMMIT_AUTHOR\n\nThis issue was automatically created from commit $COMMIT_ID"
-
-              # Build a valid JSON payload using jq to safely escape special characters
+              # Build a valid JSON payload using jq; body is assembled inside jq so \n becomes a real newline
               JSON=$(jq -n \
-                --arg title "$TITLE" \
-                --arg body "$BODY_TEXT" \
-                --arg type "$type" \
-                '{title: $title, body: $body, labels: [$type, "Auto"]}')
+                --arg title  "$TITLE" \
+                --arg type   "$type" \
+                --arg repo   "$GITHUB_REPOSITORY" \
+                --arg commit "$COMMIT_ID" \
+                --arg author "$COMMIT_AUTHOR" \
+                '{
+                   title: $title,
+                   body: ("**Commit:** https://github.com/\($repo)/commit/\($commit)\n**Author:** \($author)\n\nThis issue was automatically created from commit \($commit)"),
+                   labels: [$type, "Auto"]
+                 }')
 
               # Create the GitHub issue via API
               RESPONSE=$(curl -s -X POST \
